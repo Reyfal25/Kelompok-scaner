@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GROUP 2 - SCANNER | IT TEAM</title>
+    <style>
+        /* Tema Dinamis (Dark/Light Mode) */
+        :root {
+            --bg-primary: #0a0a2a;
+            --bg-secondary: #1a1a4a;
+            --text-primary: #e0e0ff;
+            --text-accent: #00ffff;
+            --button-bg: rgba(0, 150, 255, 0.2);
+            --button-hover: #00ffff;
+            --particle-color: rgba(0, 255, 255, 0.5);
+        }
+
+        .light-mode {
+            --bg-primary: #f0f4ff;
+            --bg-secondary: #d0e0ff;
+            --text-primary: #1a1a4a;
+            --text-accent: #0066ff;
+            --button-bg: rgba(0, 100, 255, 0.1);
+            --button-hover: #0066ff;
+            --particle-color: rgba(0, 100, 255, 0.3);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            text-align: center;
+            overflow-x: hidden;
+            transition: all 0.5s;
+        }
+
+        /* Background Video */
+        #bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.15;
+            z-index: -1;
+        }
+
+        /* Slide Container */
+        .slide-container {
+            position: relative;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            padding: 50px;
+            height: 100vh;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            animation: fade 1s ease-in-out;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .active {
+            display: flex;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 80%;
+            height: 5px;
+            background: rgba(0, 150, 255, 0.1);
+            margin: 20px auto;
+            border-radius: 5px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--text-accent);
+            width: 0%;
+            border-radius: 5px;
+            transition: width 0.3s;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, var(--text-accent), #0088ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 15px rgba(0, 200, 255, 0.3);
+        }
+
+        h2 {
+            color: var(--text-accent);
+            border-bottom: 2px solid var(--text-accent);
+            padding-bottom: 10px;
+            display: inline-block;
+            font-size: 2rem;
+        }
+
+        p {
+            max-width: 700px;
+            margin: 20px auto;
+            line-height: 1.6;
+        }
+
+        /* Tech Icons & Images */
+        .tech-icon {
+            width: 100px;
+            height: 100px;
+            margin: 20px;
+            filter: drop-shadow(0 0 10px var(--text-accent));
+            transition: transform 0.3s;
+        }
+
+        .tech-icon:hover {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        .tech-gif {
+            width: 200px;
+            border-radius: 10px;
+            margin: 20px;
+            box-shadow: 0 0 20px rgba(0, 200, 255, 0.5);
+        }
+
+        /* List Items */
+        ul {
+            list-style-type: none;
+            padding: 0;
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 20px auto;
+        }
+
+        li {
+            margin: 15px 0;
+            padding: 12px;
+            background: rgba(0, 150, 255, 0.1);
+            border-left: 3px solid var(--text-accent);
+            border-radius: 0 10px 10px 0;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        li:hover {
+            transform: translateX(10px);
+            background: rgba(0, 150, 255, 0.3);
+            box-shadow: 0 5px 15px rgba(0, 150, 255, 0.2);
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--button-bg);
+            color: var(--text-accent);
+            border: 2px solid var(--text-accent);
+            padding: 12px 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin: 10px;
+            border-radius: 30px;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: var(--button-hover);
+            color: var(--bg-primary);
+            box-shadow: 0 0 20px var(--text-accent);
+            transform: translateY(-3px);
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        /* Floating Particles */
+        .particle {
+            position: absolute;
+            background: var(--particle-color);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Control Buttons (Sound & Theme) */
+        .control-btn {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 150, 255, 0.2);
+            border: 2px solid var(--text-accent);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            background: var(--text-accent);
+            box-shadow: 0 0 15px var(--text-accent);
+        }
+
+        #audio-control {
+            bottom: 20px;
+            right: 20px;
+        }
+
+        #theme-control {
+            bottom: 70px;
+            right: 20px;
+        }
+
+        .control-btn img {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Animations */
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0); }
+        }
+
+        .typing-effect {
+            overflow: hidden;
+            white-space: nowrap;
+            animation: typing 3s steps(40) 1s 1 normal both;
+        }
+
+        .float-effect {
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Video -->
+    <video id="bg-video" autoplay muted loop>
+        <source src="https://assets.mixkit.co/videos/preview/mixkit-screen-with-binary-code-857-large.mp4" type="video/mp4">
+    </video>
+
+    <!-- Floating Particles -->
+    <div id="particles"></div>
+
+    <!-- Control Buttons -->
+    <div class="control-btn" id="audio-control" onclick="toggleAudio()">
+        <img src="https://cdn-icons-png.flaticon.com/512/3669/3669483.png" alt="Music">
+    </div>
+    <div class="control-btn" id="theme-control" onclick="toggleTheme()">
+        <img src="https://cdn-icons-png.flaticon.com/512/581/581601.png" alt="Theme">
+    </div>
+
+    <!-- Slide Container -->
+    <div class="slide-container">
+        <!-- Slide 1: Welcome -->
+        <div class="slide active">
+            <img class="tech-icon float-effect" src="https://cdn-icons-png.flaticon.com/512/1329/1329016.png" alt="Scanner">
+            <h1 class="typing-effect">WELCOME TO GROUP 2</h1>
+            <h1>SCANNER</h1>
+            <p>Tim IT kreatif dengan passion di bidang teknologi dan inovasi</p>
+            <div class="progress-container">
+                <div class="progress-bar" style="width: 16.66%"></div>
+            </div>
+            <div class="btn-group">
+                <button class="btn" onclick="nextSlide()">START →</button>
+            </div>
+        </div>
+
+        <!-- Slide 2: Nama Kelompok -->
+        <div class="slide">
+            <img class="tech-gif" src="https://media.giphy.com/media/L1R1tvI9svkIWwpVYr/giphy.gif" alt="Coding">
+            <h2>NAMA KELOMPOK</h2>
+            <h1 style="font-size: 4rem;">SCANNER</h1>
+            <p>"Mengscan setiap peluang di dunia IT"</p>
+            <div class="progress-container">
+                <div class="progress-bar" style="width: 33.33%"></div>
+            </div>
+            <div class="btn-group">
+                <button class="btn" onclick="prevSlide()">← BACK</button>
+                <button class="btn" onclick="nextSlide()">NEXT →</button>
+            </div>
+        </div>
+
+        <!-- Slide 3: Mentor -->
+        <div class="slide">
+            <img class="tech-icon" src="https://cdn-icons-png.flaticon.com/512/3132/3132693.png" alt="Mentor">
+            <h2>MENTOR KELOMPOK</h2>
+            <ul>
+                <li><strong>TEH ALIVIA</strong></li>
+                <li><strong>TEH SOVI</strong></li>
+            </ul>
+            <div class="progress-container">
+                <div class="progress-bar" style="width: 50%"></div>
+            </div>
+            <div class="btn-group">
+                <button class="btn" onclick="prevSlide()">← BACK</button>
+                <button class="btn" onclick="nextSlide()">NEXT →</button>
+            </div>
+        </div>
+
+        <!-- Slide 4: Anggota -->
+        <div class="slide">
+            <img class="tech-icon" src="https://cdn-icons-png.flaticon.com/512/3663/3663323.png" alt="Team">
+            <h2>ANGGOTA KELOMPOK</h2>
+            <ul>
+                <li>1. ISMI SYARIFATUNNISA</li>
+                <li>2. SUHENRI</li>
+                <li>3. HAMDAN MAULANA</li>
+                <li>4. BUNGA LAURA RUSMANA</li>
+                <li>5. MUHAMMAD SUGIH ABDUL MATIN-KETUA</li>
+                <li>6. REZKY ALGHIFARI</li>
+                <li>7. SALSA BILLA</li>
+                <li>8. JUBAEDAH</li>
+            </ul>
+            <div class="progress-container">
+                <div class="progress-bar" style="width: 66.66%"></div>
+            </div>
+            <div class="btn-group">
+                <button class="btn" onclick="prevSlide()">← BACK</button>
+                <button class="btn" onclick="nextSlide()">NEXT →</button>
+            </div>
+        </div>
+
+        <!-- Slide 5: Tech Quotes -->
+        <div class="slide">
+            <img class="tech-gif" src="https://media.giphy.com/media/juua9i2c2fA0AIp2iq/giphy.gif" alt="Quote">
+            <h2>FAVORITE TECH QUOTES</h2>
+            <ul>
+                <li>"The computer was born to solve problems that did not exist before." — Bill Gates</li>
+                <li>"Software is eating the world." — Marc Andreessen</li>
+                <li>"First, solve the problem. Then, write the code." — John Johnson</li>
+            </ul>
+            <div class="progress-container">
+                <div class="progress-bar" style="width: 83.33%"></div>
+            </div>
+            <div class="btn-group">
+                <button class="btn" onclick="prevSlide()">← BACK</button>
+                <button class="btn" onclick="nextSlide()">NEXT →</button>
+            </div>
+        </div>
+
+        <!-- Slide 6: Fun Facts -->
+        <div class="slide">
+            <img class="tech-icon float-effect" src="https://cdn-icons-png.flaticon.com/512/2103/2103633.png" alt="Fun Facts">
+            <h2>FUN FACTS</h2>
+            <ul>
+                <li>Kelompok paling keren</li>
+                <li>kelompok paling hebat</li>
+                <li>pokok nya kelompok paling paling</li>
+                <li>Siap mengubah dunia dengan kode!</li>
+            </ul>
+            <div class="progress-container">
+                <div class="progress-bar" style="width: 100%"></div>
+            </div>
+            <div class="btn-group">
+                <button class="btn" onclick="prevSlide()">← BACK</button>
+                <button class="btn" onclick="goToSlide(0)">HOME</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Slide Management
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function updateProgressBar() {
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            document.querySelector('.progress-bar').style.width = `${progress}%`;
+        }
+
+        function goToSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            updateProgressBar();
+        }
+
+        function nextSlide() {
+            goToSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            goToSlide(currentSlide - 1);
+        }
+
+        // Audio Control
+        const audio = new Audio('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3');
+        audio.loop = true;
+        let isPlaying = false;
+
+        function toggleAudio() {
+            const audioBtn = document.getElementById('audio-control');
+            if (isPlaying) {
+                audio.pause();
+                audioBtn.innerHTML = '<img src="https://cdn-icons-png.flaticon.com/512/3669/3669483.png" alt="Music">';
+            } else {
+                audio.play();
+                audioBtn.innerHTML = '<img src="https://cdn-icons-png.flaticon.com/512/3669/3669494.png" alt="Music">';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        // Theme Toggle
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const themeBtn = document.getElementById('theme-control');
+            if (document.body.classList.contains('light-mode')) {
+                themeBtn.innerHTML = '<img src="https://cdn-icons-png.flaticon.com/512/581/581601.png" alt="Dark">';
+            } else {
+                themeBtn.innerHTML = '<img src="https://cdn-icons-png.flaticon.com/512/581/581601.png" alt="Light">';
+            }
+        }
+
+        // Floating Particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+
+                // Random properties
+                const size = Math.random() * 10 + 5;
+                const posX = Math.random() * window.innerWidth;
+                const posY = Math.random() * window.innerHeight;
+                const duration = Math.random() * 10 + 10;
+                const delay = Math.random() * 5;
+
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${posX}px`;
+                particle.style.top = `${posY}px`;
+                particle.style.animation = `float ${duration}s ease-in-out ${delay}s infinite`;
+
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Initialize
+        window.onload = function() {
+            createParticles();
+            updateProgressBar();
+        };
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+    </script>
+</body>
+</html>
